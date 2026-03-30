@@ -1,0 +1,29 @@
+services:
+  # Service de l'Application Flask
+  webapp:
+    build: ./app
+    container_name: flask_app
+    ports:
+      - "8080:5000"
+    volumes:
+      - ./data:/app/storage  # Persistance des fichiers
+    networks:
+      - devnet_network
+    depends_on:
+      - db
+
+  # Service de la Base de Données (PostgreSQL)
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: devnet_user
+      POSTGRES_PASSWORD: devnet_password
+      POSTGRES_DB: file_metadata
+    networks:
+      - devnet_network
+    # On n'expose pas de port ici pour montrer l'isolation réseau !
+
+networks:
+  devnet_network:
+    driver: bridge
