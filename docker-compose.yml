@@ -1,16 +1,19 @@
+version: '3.8'
+
 services:
-  # Service de l'Application Flask
+  # Service de l'Application Flask (Interface Web)
   webapp:
     build: ./app
     container_name: flask_app
     ports:
-      - "8080:5000"
+      - "8080:5000"  # Accès via http://localhost:8080
     volumes:
-      - ./data:/app/storage  # Persistance des fichiers
+      - ./data:/app/storage  # Persistance des fichiers physiques
     networks:
       - devnet_network
     depends_on:
       - db
+    restart: always
 
   # Service de la Base de Données (PostgreSQL)
   db:
@@ -20,9 +23,12 @@ services:
       POSTGRES_USER: devnet_user
       POSTGRES_PASSWORD: devnet_password
       POSTGRES_DB: file_metadata
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data  # <--- CRUCIAL : Persistance de la base de données
     networks:
       - devnet_network
-    # On n'expose pas de port ici pour montrer l'isolation réseau !
+    restart: always
+    # Note : Le port 5432 n'est pas exposé pour garantir l'isolation réseau (Sécurité)
 
 networks:
   devnet_network:
